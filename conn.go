@@ -203,8 +203,9 @@ func (c *Conn) Routes(ctx context.Context) ([]IPRoute, error) {
 func (c *Conn) readFromStream() error {
 	defer c.str.Close()
 	r := quicvarint.NewReader(c.str)
+	parser := http3.NewCapsuleParser(r)
 	for {
-		t, cr, err := http3.ParseCapsule(r)
+		t, cr, err := parser.Next()
 		if err != nil {
 			return err
 		}
